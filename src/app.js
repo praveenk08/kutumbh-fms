@@ -16,10 +16,13 @@ const swaggerSpec = require('./config/swagger');
 const familyRoutes = require('./routes/familyRoutes');
 const memberRoutes = require('./routes/memberRoutes');
 const censusRoutes = require('./routes/censusRoutes');
-
+const authRoutes = require('./routes/authRoutes');
+const { authenticateToken } = require('./middlewares/authMiddleware');
 // Utilities & Middlewares
 const errorHandler = require('./middlewares/errorMiddleware');
 const ApiResponse = require('./utils/apiResponse');
+
+
 
 const app = express();
 
@@ -66,6 +69,7 @@ app.get('/health', (req, res) => {
 app.use('/api/v1/families', familyRoutes);
 app.use('/api/v1/members', memberRoutes);
 app.use('/api/v1/census', censusRoutes);
+app.use('/api/v1/auth', authRoutes);
 
 // 9. Root Route -> Admin Console
 app.get('/', (req, res) => {
@@ -83,4 +87,11 @@ app.use(errorHandler);
 // Serve Bootstrap Admin Panel UI from /public
 app.use(express.static(path.join(__dirname, '../public')));
 
+// Public Login Route
+app.use('/api/v1/auth', authRoutes);
+
+// Protected API Routes (बिना टोकन के कोई डेटा एक्सेस या बदलाव नहीं होगा)
+app.use('/api/v1/families', authenticateToken, familyRoutes);
+app.use('/api/v1/members', authenticateToken, memberRoutes);
+app.use('/api/v1/census', authenticateToken, censusRoutes);
 module.exports = app;
