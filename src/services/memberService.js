@@ -7,49 +7,77 @@
 const { pool } = require('../config/mysql');
 const { withTransaction } = require('../lib/transactionRunner');
 
-class MemberService {
+ class MemberService {
+
   /**
-   * Add a new member to an existing family using managed transaction helper.
+   * Adds a new individual member to an existing family with full Census attributes.
    */
-  static async addMember(familyToken, memberData) {
+  static async addMember(familyToken, m) {
     return withTransaction(async (connection) => {
-      // 1. Parent family existence check
       const [families] = await connection.execute(
-        'SELECT id, total_members FROM families WHERE family_token = ? LIMIT 1',
+        'SELECT id FROM families WHERE family_token = ? LIMIT 1',
         [familyToken]
       );
 
       if (families.length === 0) {
-        throw new Error(`Family with token ${familyToken} not found`);
+        const error = new Error(`Family with token ${familyToken} not found`);
+        error.statusCode = 404;
+        throw error;
       }
 
       const familyId = families[0].id;
-      const currentCount = families[0].total_members;
 
-      // 2. Next member sequence generate karein
-      const nextSeq = String(currentCount + 1).padStart(2, '0');
+      // Generate next sequence ID
+      const [countRows] = await connection.execute(
+        'SELECT COUNT(*) as total FROM members WHERE family_id = ?',
+        [familyId]
+      );
+      const nextSeq = String(countRows[0].total + 1).padStart(2, '0');
       const memberRefId = `${familyToken}-M${nextSeq}`;
 
-      // 3. Member insert karein
+      const edu = m.educationLevel || m.educationalQualification || m.education || null;
+      const occ = m.occupation || m.primaryOccupation || null;
+
       await connection.execute(
-        `INSERT INTO members 
-        (family_id, family_token, member_ref_id, full_name, gender, dob, relationship_with_head, marital_status, education, occupation, is_active)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
+        `INSERT INTO members (
+          family_id, family_token, member_ref_id, full_name, relationship_with_head,
+          guardian_or_father_name, gender, dob, age, age_group,
+          literacy_status, education_level, education, occupation, service_sector,
+          mobile_masked, mobile_original, aadhar_last_four,
+          current_residence_status, life_event_flag, special_welfare_category,
+          documents_status, benefits_availed, surname_symmetry_id, unique_display_tag,
+          remarks, is_active
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
         [
           familyId,
           familyToken,
           memberRefId,
-          memberData.fullName || memberData.full_name,
-          memberData.gender,
-          memberData.dob || null,
-          memberData.relationshipWithHead || memberData.relationship_with_head || 'MEMBER',
-          memberData.maritalStatus || memberData.marital_status || null,
-          memberData.education || memberData.educationalQualification || null,
-          memberData.occupation || memberData.primaryOccupation || null,
+          m.fullName,
+          m.relationshipWithHead || 'सदस्य',
+          m.guardianOrFatherName || null,
+          m.gender,
+          m.dob || null,
+          m.age || null,
+          m.ageGroup || null,
+          m.literacyStatus || null,
+          edu,
+          edu,
+          occ,
+          m.serviceSector || null,
+          m.mobileMasked || null,
+          m.mobileOriginal || null,
+          m.aadharLastFour || null,
+          m.currentResidenceStatus || 'गांव में',
+          m.lifeEventFlag || 'सक्रिय',
+          m.specialWelfareCategory || null,
+          m.documentsStatus || null,
+          m.benefitsAvailed || null,
+          m.surnameSymmetryId || null,
+          m.uniqueDisplayTag || null,
+          m.remarks || null,
         ]
       );
 
-      // 4. Parent table me count increment
       await connection.execute(
         'UPDATE families SET total_members = total_members + 1 WHERE id = ?',
         [familyId]
@@ -58,13 +86,12 @@ class MemberService {
       return {
         memberRefId,
         familyToken,
-        fullName: memberData.fullName || memberData.full_name,
-        relationshipWithHead: memberData.relationshipWithHead || 'MEMBER',
+        fullName: m.fullName,
+        relationshipWithHead: m.relationshipWithHead || 'सदस्य',
       };
     });
-  }
-
-/**
+}
+  /**
    * Unified Member Removal & Head Succession Engine
    * Handles soft deletion, audit flags, and atomic head succession.
    */
@@ -87,8 +114,10 @@ class MemberService {
         [memberIdentifier]
       );
 
-      if (memberRows.length === 0) {
-        throw new Error(`Member ${memberIdentifier} not found`);
+      if(memberRows.length === 0) {
+          const error = new Error(`Member ${memberIdentifier} not found`);
+          error.statusCode = 404;
+          throw error;
       }
 
       const member = memberRows[0];

@@ -80,4 +80,7 @@ app.use((req, res) => {
 // 11. Global Centralized Error Handling Middleware
 app.use(errorHandler);
 
+// Serve Bootstrap Admin Panel UI from /public
+app.use(express.static(path.join(__dirname, '../public')));
+
 module.exports = app;

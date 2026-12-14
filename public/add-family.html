@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>नया परिवार पंजीकरण — कुटुंब FMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-light">
+
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-dark bg-primary shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/index.html">
+        <i class="bi bi-arrow-left-circle me-2"></i>वापस परिवार रजिस्टर सूची पर जाएं
+      </a>
+      <span class="navbar-text text-white fw-semibold">नया परिवार एवं सदस्य पंजीकरण</span>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <!-- Feedback Banner -->
+    <div id="pageAlertBox" class="alert d-none" role="alert"></div>
+
+    <form id="standaloneAddFamilyForm">
+      <!-- Card 1: Family & Head Details -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0 fw-bold text-primary">
+            <i class="bi bi-house-door-fill me-2"></i>1. परिवार एवं मुखिया का विवरण
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">मुखिया का पूरा नाम *</label>
+              <input type="text" name="headName" class="form-control" required placeholder="उदा. प्रवीण कुमार" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">पिता / अभिभावक का नाम *</label>
+              <input type="text" name="guardianName" class="form-control" required placeholder="उदा. प्रेम चन्द" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">मोबाइल नंबर</label>
+              <input type="text" name="contactNumber" class="form-control" maxlength="10" placeholder="7355XXXXXX" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">ग्राम *</label>
+              <input type="text" name="village" class="form-control" value="रुस्तमपुर" required />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">टोला / मोहल्ला</label>
+              <input type="text" name="tolaMohalla" class="form-control" placeholder="पश्चिमी टोला" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">रजिस्टर पृष्ठ क्र.</label>
+              <input type="text" name="registerPageNo" class="form-control" placeholder="145" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">राशन कार्ड श्रेणी</label>
+              <select name="rationCardCategory" class="form-select">
+                <option value="NONE">NONE</option>
+                <option value="AAY">AAY</option>
+                <option value="BPL">BPL</option>
+                <option value="APL">APL</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">सामाजिक वर्ग</label>
+              <input type="text" name="socialCategory" class="form-control" value="ST" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">उपजाति</label>
+              <input type="text" name="subCaste" class="form-control" value="गोंड" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">वार्षिक आय (₹)</label>
+              <input type="number" name="annualIncome" class="form-control" value="0" min="0" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">मुखिया का लिंग *</label>
+              <select name="headGender" class="form-select" required>
+                <option value="पुरुष">पुरुष (Male)</option>
+                <option value="महिला">महिला (Female)</option>
+                <option value="अन्य">अन्य (Other)</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">मुखिया की उम्र</label>
+              <input type="number" name="headAge" class="form-control" min="0" max="120" placeholder="30" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">शिक्षा स्तर</label>
+              <select name="headEducation" id="headEducationSelect" class="form-select" data-option-type="education"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">मुखिया का व्यवसाय</label>
+              <select name="headOccupation" id="headOccupationSelect" class="form-select" data-option-type="occupation"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">आधार अंतिम 4 अंक</label>
+              <input type="text" name="headAadhar" class="form-control" maxlength="4" placeholder="1234" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Additional Family Members -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold text-primary">
+            <i class="bi bi-people-fill me-2"></i>2. परिवार के अन्य सदस्य जोड़ें
+          </h5>
+          <button type="button" id="addMemberRowBtn" class="btn btn-sm btn-outline-primary fw-semibold">
+            <i class="bi bi-person-plus-fill me-1"></i>+ नया सदस्य जोड़ें
+          </button>
+        </div>
+        <div class="card-body">
+          <p class="small text-muted mb-3">
+            मुखिया की एंट्री ऊपर दिए गए विवरण से स्वतः पहली पंक्ति के रूप में जुड़ जाएगी। अन्य सदस्यों (पत्नी, माता, पिता, पुत्र, पुत्री आदि) को नीचे जोड़ें:
+          </p>
+          <div id="membersRowsContainer"></div>
+        </div>
+      </div>
+
+      <!-- Submit Bar -->
+      <div class="d-flex justify-content-end gap-3">
+        <a href="/index.html" class="btn btn-outline-secondary px-4">रद्द करें</a>
+        <button type="submit" id="saveFamilyBtn" class="btn btn-primary px-5 fw-bold">
+          <i class="bi bi-check2-circle me-1"></i>परिवार और सदस्य सुरक्षित करें
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/form-options.js"></script>
+  <script src="/js/add-family.js"></script>
+</body>
+</html>

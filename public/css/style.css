@@ -1,0 +1,32 @@
+/* Kutumbh FMS - Mobile-First & A4 Print Friendly Styles */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.table th {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.table td {
+  font-size: 0.9rem;
+}
+
+.token-badge {
+  font-family: monospace;
+  font-size: 0.85rem;
+  background-color: #eef2ff;
+  color: #1e40af;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #c7d2fe;
+}
+
+@media print {
+  .navbar, .btn, #filterForm, .card-footer {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}

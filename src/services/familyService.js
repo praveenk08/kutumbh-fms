@@ -1,7 +1,7 @@
 /**
  * @file familyService.js
  * @module Services/FamilyService
- * @description Kutumbh FMS - Family business logic powered by withTransaction and queryHelper.
+ * @description Kutumbh FMS - Family business logic powered by withTransaction and queryHelper (Upgraded with Census Schema).
  */
 
 const { pool } = require('../config/mysql');
@@ -23,51 +23,89 @@ class FamilyService {
     return withTransaction(async (connection) => {
       // 1. Unique Family Token generate karein
       const familyToken = await generateFamilyToken();
+      const hab = familyData.habitation || {};
+      const eco = familyData.economicProfile || {};
 
-      // 2. Family parent record insert karein
+      // 2. Family parent record insert karein (including Census attributes)
       const [familyResult] = await connection.execute(
         `INSERT INTO families 
-        (family_token, head_name, guardian_name, contact_number, state, district, block, village, habitation_name, tola_mohalla, ration_card_category, annual_income, total_members, verification_status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')`,
+        (family_token, register_page_no, head_name, guardian_name, contact_number, 
+         state, district, tehsil, block, gram_panchayat, village, habitation_name, tola_mohalla, 
+         social_category, sub_caste, ration_card_category, annual_income, 
+         total_members, verification_status, survey_date, updated_by)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
         [
           familyToken,
+          familyData.registerPageNo || null,
           familyData.headName,
           familyData.guardianName,
           familyData.contactNumber || null,
-          familyData.habitation?.state || 'Uttar Pradesh',
-          familyData.habitation?.district || 'Ballia',
-          familyData.habitation?.block || 'Dubahar',
-          familyData.habitation?.village,
-          familyData.habitation?.habitationName || null,
-          familyData.habitation?.tolaMohalla || null,
-          familyData.economicProfile?.rationCardCategory || 'NONE',
-          familyData.economicProfile?.annualIncome || 0,
+          hab.state || 'उत्तर प्रदेश',
+          hab.district || 'बलिया',
+          hab.tehsil || 'बलिया',
+          hab.block || 'दुबहड़',
+          hab.gramPanchayat || 'रुस्तमपुर',
+          hab.village || 'रुस्तमपुर',
+          hab.habitationName || null,
+          hab.tolaMohalla || null,
+          familyData.socialCategory || 'ST',
+          familyData.subCaste || 'गोंड',
+          eco.rationCardCategory || 'NONE',
+          eco.annualIncome || 0,
           membersData.length,
+          familyData.surveyDate || new Date().toISOString().split('T')[0],
+          familyData.updatedBy || 'ADMIN',
         ]
       );
 
       const familyId = familyResult.insertId;
 
-      // 3. Sabhi family members insert karein
+      // 3. Sabhi family members insert karein (including Census attributes)
       for (let index = 0; index < membersData.length; index++) {
         const member = membersData[index];
         const memberRefId = generateMemberRefId(familyToken, index + 1);
+        
+        const edu = member.educationLevel || member.educationalQualification || member.education || null;
+        const occ = member.occupation || member.primaryOccupation || null;
 
         await connection.execute(
           `INSERT INTO members 
-          (family_id, family_token, member_ref_id, full_name, gender, dob, relationship_with_head, marital_status, education, occupation, is_active)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
+          (family_id, family_token, member_ref_id, full_name, relationship_with_head, 
+           guardian_or_father_name, gender, dob, age, age_group, marital_status, 
+           literacy_status, education_level, education, occupation, service_sector, 
+           mobile_masked, mobile_original, aadhar_last_four, 
+           current_residence_status, life_event_flag, special_welfare_category, 
+           documents_status, benefits_availed, surname_symmetry_id, unique_display_tag, 
+           remarks, is_active)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
           [
             familyId,
             familyToken,
             memberRefId,
             member.fullName,
+            member.relationshipWithHead || (index === 0 ? 'स्वयं' : 'सदस्य'),
+            member.guardianOrFatherName || null,
             member.gender,
             member.dob || null,
-            member.relationshipWithHead || 'MEMBER',
+            member.age || null,
+            member.ageGroup || null,
             member.maritalStatus || null,
-            member.education || member.educationalQualification || null,
-            member.occupation || member.primaryOccupation || null,
+            member.literacyStatus || null,
+            edu,
+            edu,
+            occ,
+            member.serviceSector || null,
+            member.mobileMasked || null,
+            member.mobileOriginal || null,
+            member.aadharLastFour || null,
+            member.currentResidenceStatus || 'गांव में',
+            member.lifeEventFlag || 'सक्रिय',
+            member.specialWelfareCategory || null,
+            member.documentsStatus || null,
+            member.benefitsAvailed || null,
+            member.surnameSymmetryId || null,
+            member.uniqueDisplayTag || null,
+            member.remarks || null,
           ]
         );
       }

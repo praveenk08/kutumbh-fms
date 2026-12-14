@@ -65,7 +65,10 @@ class MemberController {
 
       return ApiResponse.success(res, 200, 'Member action processed successfully.', result);
     } catch (err) {
-      if (err.statusCode === 400 || err.message === 'CANNOT_DELETE_HEAD_WITHOUT_SUCCESSOR') {
+      if (err.statusCode) {
+        return ApiResponse.error(res, err.statusCode, err.details || err.message);
+      }
+      if (err.message === 'CANNOT_DELETE_HEAD_WITHOUT_SUCCESSOR') {
         return ApiResponse.error(res, 400, err.details || err.message);
       }
       throw err;

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>परिवार एवं सदस्य प्रबंधन — कुटुंब FMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-primary shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/index.html">
+        <i class="bi bi-arrow-left-circle me-2"></i>वापस परिवार सूची पर जाएं
+      </a>
+      <span class="navbar-text text-white fw-semibold" id="navTokenLabel">परिवार प्रबंधन</span>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <div id="manageAlertBox" class="alert d-none" role="alert"></div>
+
+    <!-- Section 1: Family Summary & Verification Status -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div id="familyHeaderDetails">लोड हो रहा है...</div>
+        <div>
+          <span class="small fw-bold d-block mb-1 text-muted">सत्यापन स्थिति बदलें:</span>
+          <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-success" onclick="updateVerification('VERIFIED')">
+              <i class="bi bi-check2-circle"></i> Verify
+            </button>
+            <button type="button" class="btn btn-warning" onclick="updateVerification('PENDING')">Pending</button>
+            <button type="button" class="btn btn-danger" onclick="updateVerification('REJECTED')">Reject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Add New Member to this Family -->
+    <div class="card border-0 shadow-sm mb-4 border-top border-4 border-primary">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-plus-fill me-2"></i>नया सदस्य जोड़ें</h6>
+      </div>
+      <div class="card-body">
+        <form id="addMemberPageForm" class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">पूरा नाम *</label>
+            <input type="text" id="addFullName" class="form-control form-control-sm" required placeholder="सदस्य का नाम" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">मुखिया से संबंध *</label>
+            <select id="addRelationship" class="form-select form-select-sm" data-option-type="relationship" required></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">लिंग *</label>
+            <select id="addGender" class="form-select form-select-sm" required>
+              <option value="पुरुष">पुरुष (Male)</option>
+              <option value="महिला">महिला (Female)</option>
+              <option value="अन्य">अन्य (Other)</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label class="form-label small fw-semibold">उम्र</label>
+            <input type="number" id="addAge" class="form-control form-control-sm" min="0" max="120" placeholder="उम्र" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">शिक्षा स्तर</label>
+            <select id="addEducation" class="form-select form-select-sm" data-option-type="education"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">व्यवसाय (Occupation)</label>
+            <select id="addOccupation" class="form-select form-select-sm" data-option-type="occupation"></select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">मोबाइल नंबर</label>
+            <input type="text" id="addMobile" class="form-control form-control-sm" maxlength="10" placeholder="9838XXXXXX" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">आधार अंतिम 4 अंक</label>
+            <input type="text" id="addAadhar" class="form-control form-control-sm" maxlength="4" placeholder="1234" />
+          </div>
+          <div class="col-md-3 text-end align-self-end">
+            <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+              <i class="bi bi-plus-circle me-1"></i>सदस्य जोड़ें
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Section 3: Members List -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-people me-2 text-primary"></i>पारिवारिक सदस्य सूची (एडिट एवं हटाएं)</h6>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>सदस्य ID</th>
+              <th>नाम</th>
+              <th>संबंध</th>
+              <th>लिंग / उम्र</th>
+              <th>शिक्षा स्तर / व्यवसाय</th>
+              <th>आधार / मोबाइल</th>
+              <th class="text-end">कार्रवाई</th>
+            </tr>
+          </thead>
+          <tbody id="manageMembersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 4: Edit Member Card -->
+    <!-- Section 4: Edit Member Card (100% Identical Layout to Add Member) -->
+<div id="editMemberCard" class="card border-0 shadow-sm mb-4 border-top border-4 border-warning d-none">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-pencil-square me-2 text-warning"></i>सदस्य विवरण संपादित करें (Edit Member)</h6>
+    <button type="button" class="btn-close" onclick="closeEditCard()"></button>
+  </div>
+  <div class="card-body">
+    <form id="editMemberForm" class="row g-3">
+      <input type="hidden" id="editMemberRefId" />
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">पूरा नाम *</label>
+        <input type="text" id="editFullName" class="form-control form-control-sm" required />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">मुखिया से संबंध *</label>
+        <select id="editRelationship" class="form-select form-select-sm" data-option-type="relationship" required></select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">लिंग *</label>
+        <select id="editGender" class="form-select form-select-sm" required>
+          <option value="पुरुष">पुरुष (Male)</option>
+          <option value="महिला">महिला (Female)</option>
+          <option value="अन्य">अन्य (Other)</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold mb-1">उम्र</label>
+        <input type="number" id="editAge" class="form-control form-control-sm" min="0" max="120" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">शिक्षा स्तर</label>
+        <select id="editEducation" class="form-select form-select-sm" data-option-type="education"></select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">व्यवसाय (Occupation)</label>
+        <select id="editOccupation" class="form-select form-select-sm" data-option-type="occupation"></select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">मोबाइल नंबर</label>
+        <input type="text" id="editMobile" class="form-control form-control-sm" maxlength="10" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">आधार अंतिम 4 अंक</label>
+        <input type="text" id="editAadhar" class="form-control form-control-sm" maxlength="4" />
+      </div>
+      <div class="col-12 text-end">
+        <button type="button" class="btn btn-outline-secondary btn-sm me-2" onclick="closeEditCard()">रद्द करें</button>
+        <button type="submit" class="btn btn-warning btn-sm fw-bold px-4">अपडेट सुरक्षित करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+    <!-- Section 5: Delete / Deactivate Member & Head Succession Card -->
+    <div id="deleteMemberCard" class="card border-0 shadow-sm mb-4 border-top border-4 border-danger d-none">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-danger"><i class="bi bi-person-x-fill me-2"></i>सदस्य निष्क्रिय / हटाएं एवं मुखिया उत्तराधिकार</h6>
+        <button type="button" class="btn-close" onclick="closeDeleteCard()"></button>
+      </div>
+      <div class="card-body">
+        <form id="deleteMemberForm" class="row g-3">
+          <input type="hidden" id="delMemberRefId" />
+          <div class="col-12">
+            चयनित सदस्य: <strong id="delMemberLabel" class="text-danger"></strong>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">जीवन-घटना श्रेणी *</label>
+            <select id="delLifeEvent" class="form-select form-select-sm" required>
+              <option value="निष्क्रिय">निष्क्रिय (Inactive)</option>
+              <option value="मृत">मृत (Deceased)</option>
+              <option value="विवाह/ससुराल">विवाह / ससुराल प्रवास</option>
+              <option value="प्रवासी">प्रवासी (Migrated)</option>
+              <option value="हटाया गया">त्रुटिवश प्रविष्टि हटाई गई</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">विस्तृत कारण (Reason) *</label>
+            <input type="text" id="delReason" class="form-control form-control-sm" required placeholder="उदा. विवाह उपरांत ससुराल प्रवास" />
+          </div>
+
+          <div id="pageHeadSuccessionBox" class="col-12 d-none">
+            <div class="p-3 bg-warning bg-opacity-10 border border-warning rounded">
+              <div class="fw-bold small mb-2">
+                <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                यह सदस्य परिवार का मुखिया है! नया मुखिया चुनें या पूरे परिवार को निष्क्रिय करें:
+              </div>
+              <div class="row g-2 align-items-center">
+                <div class="col-md-6">
+                  <select id="pageNewHeadSelect" class="form-select form-select-sm">
+                    <option value="">-- नया मुखिया चुनें --</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="pageDeactivateFamilyCheck" />
+                    <label class="form-check-label small text-danger fw-semibold" for="pageDeactivateFamilyCheck">
+                      संपूर्ण परिवार को निष्क्रिय (Deactivate Entire Family) करें
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 text-end">
+            <button type="button" class="btn btn-outline-secondary btn-sm me-2" onclick="closeDeleteCard()">रद्द करें</button>
+            <button type="submit" class="btn btn-danger btn-sm px-4">पुष्टि करें और हटाएं</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/form-options.js"></script>
+  <script src="/js/manage-family.js"></script>
+</body>
+</html>
