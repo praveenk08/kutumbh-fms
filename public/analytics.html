@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>एनालिटिक्स एवं ऑडिट लॉग — कुटुंब FMS</title>
+  <script src="/js/auth-guard.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/index.html">
+        <i class="bi bi-arrow-left-circle-fill fs-5"></i>
+        <span>वापस परिवार रजिस्टर सूची पर जाएं</span>
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white small fw-semibold"><i class="bi bi-bar-chart-line-fill me-1"></i>ग्राम-वार एनालिटिक्स एवं ऑडिट ट्रेल</span>
+        <button type="button" class="btn btn-danger btn-sm" onclick="logoutUser()">
+          <i class="bi bi-box-arrow-right me-1"></i>लॉगआउट
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 py-4">
+    <!-- 1. Top Summary Cards -->
+    <div class="row g-3 mb-4" id="kpiCardsRow">
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-primary">
+          <div class="card-body">
+            <div class="text-muted small fw-semibold">कुल पंजीकृत परिवार</div>
+            <h3 class="fw-bold mb-0 mt-1" id="kpiTotalFamilies">0</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-success">
+          <div class="card-body">
+            <div class="text-muted small fw-semibold">सत्यापित परिवार (Verified)</div>
+            <h3 class="fw-bold text-success mb-0 mt-1" id="kpiVerifiedFamilies">0</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-warning">
+          <div class="card-body">
+            <div class="text-muted small fw-semibold">लंबित सत्यापन (Pending)</div>
+            <h3 class="fw-bold text-warning mb-0 mt-1" id="kpiPendingFamilies">0</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-0 shadow-sm border-start border-4 border-info">
+          <div class="card-body">
+            <div class="text-muted small fw-semibold">कुल सक्रिय जनसंख्या</div>
+            <h3 class="fw-bold text-info mb-0 mt-1" id="kpiTotalMembers">0</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Charts Grid -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">लिंगानुपात (Gender Distribution)</div>
+          <div class="card-body d-flex justify-content-center align-items-center">
+            <canvas id="genderChart" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">आयु वर्ग वितरण (Age Groups)</div>
+          <div class="card-body">
+            <canvas id="ageChart" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">राशन कार्ड श्रेणी (Ration Card)</div>
+          <div class="card-body d-flex justify-content-center align-items-center">
+            <canvas id="rationChart" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Village / Tola Summary Table -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-geo-alt-fill text-primary me-2"></i>ग्राम एवं टोला-वार जनसांख्यिकीय सारांश
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ग्राम</th>
+                <th>टोला / मोहल्ला</th>
+                <th>कुल परिवार</th>
+                <th>कुल सदस्य</th>
+                <th>पुरुष</th>
+                <th>महिला</th>
+              </tr>
+            </thead>
+            <tbody id="villageTableBody">
+              <tr><td colspan="6" class="text-center py-3 text-muted">डेटा लोड हो रहा है...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Audit Logs Table (Only visible to ADMIN / PRADHAN) -->
+    <div class="card border-0 shadow-sm" id="auditLogsCard">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-journal-check text-danger me-2"></i>प्रशासनिक गतिविधि लॉग (Audit Trail - अंतिम 100 गतिविधियाँ)</span>
+        <span class="badge bg-secondary">केवल Admin / Pradhan हेतु</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 360px;">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead class="table-dark sticky-top">
+              <tr>
+                <th>समय (Timestamp)</th>
+                <th>यूज़र (User)</th>
+                <th>कार्य (Action)</th>
+                <th>टोकन / ID</th>
+                <th>विवरण (Details)</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsBody">
+              <tr><td colspan="5" class="text-center py-3 text-muted">लॉग लोड हो रहे हैं...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/analytics.js"></script>
+</body>
+</html>

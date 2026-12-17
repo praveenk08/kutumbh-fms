@@ -7,6 +7,7 @@
 const memberService = require('../services/memberService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
+const { logAudit } = require('../utils/auditLogger');
 
 class MemberController {
   /**
@@ -19,6 +20,12 @@ class MemberController {
 
     const result = await memberService.addMember(familyToken, memberData);
     return ApiResponse.success(res, 201, 'Member added successfully.', result);
+    await logAudit(
+      req,
+      'ADD_MEMBER',
+      req.params.familyToken,
+      `नया सदस्य जोड़ा गया: ${req.body.fullName} (${req.body.relationshipWithHead || 'सदस्य'})`
+    );
   });
 
   /**
@@ -30,6 +37,12 @@ class MemberController {
 
     const result = await memberService.softDeleteMember(memberRefId, remarks);
     return ApiResponse.success(res, 200, 'Member deactivated successfully.', result);
+    await logAudit(
+      req,
+      'REMOVE_MEMBER',
+      req.params.memberId || req.params.memberRefId,
+      'सदस्य को सक्रिय सूची से हटाया गया'
+    );
   });
 
   /**

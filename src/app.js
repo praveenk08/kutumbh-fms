@@ -21,6 +21,7 @@ const { authenticateToken } = require('./middlewares/authMiddleware');
 // Utilities & Middlewares
 const errorHandler = require('./middlewares/errorMiddleware');
 const ApiResponse = require('./utils/apiResponse');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 
 
 
@@ -94,4 +95,5 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/families', authenticateToken, familyRoutes);
 app.use('/api/v1/members', authenticateToken, memberRoutes);
 app.use('/api/v1/census', authenticateToken, censusRoutes);
+app.use('/api/v1/analytics', authenticateToken, analyticsRoutes);
 module.exports = app;

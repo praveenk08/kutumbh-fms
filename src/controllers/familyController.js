@@ -7,6 +7,7 @@
 const familyService = require('../services/familyService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
+const { logAudit } = require('../utils/auditLogger');
 
 class FamilyController {
   /**
@@ -57,6 +58,12 @@ class FamilyController {
     }
 
     return ApiResponse.success(res, 200, 'Family verification status updated successfully.', updatedFamily);
+    await logAudit(
+      req,
+      'VERIFY_FAMILY',
+      req.params.token,
+      `सत्यापन स्थिति बदली गई: ${req.body.status}`
+    );
   });
 
   /**
